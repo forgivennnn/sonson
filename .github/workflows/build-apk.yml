@@ -1,0 +1,47 @@
+name: Android APK Olustur v3.2
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodunu cek
+        uses: actions/checkout@v4
+
+      - name: ZIP dosyasini ac
+        run: |
+          if ls *.zip 1> /dev/null 2>&1; then
+            LATEST_ZIP=$(ls -t *.zip | head -n 1)
+            echo "Aciliyor: $LATEST_ZIP"
+            unzip -o "$LATEST_ZIP"
+          fi
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IGapp</string>
+</resources>
+EOF
+
+      - name: JDK 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Gradle 8.7 Kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Debug APK Derle
+        run: gradle assembleDebug --no-daemon
+
+      - name: APK Dosyasini Yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: IGapp-v3.2-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
