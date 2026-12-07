@@ -12,19 +12,14 @@ jobs:
       - name: Kaynak kodunu cek
         uses: actions/checkout@v4
 
-      - name: ZIP dosyasini ac
+      - name: ZIP dosyasini ac ve ismi ayarla
         run: |
           if ls *.zip 1> /dev/null 2>&1; then
             LATEST_ZIP=$(ls -t *.zip | head -n 1)
             echo "Aciliyor: $LATEST_ZIP"
             unzip -o "$LATEST_ZIP"
           fi
-          cat << 'EOF' > app/src/main/res/values/strings.xml
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">IGapp</string>
-</resources>
-EOF
+          printf '<resources>\n    <string name="app_name">IGapp</string>\n</resources>\n' > app/src/main/res/values/strings.xml
 
       - name: JDK 17 Kur
         uses: actions/setup-java@v4
